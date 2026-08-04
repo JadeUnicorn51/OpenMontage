@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080A0F">
+  <title>AtlasCloud Studio — OpenMontage</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2311141c'/%3E%3Cpath d='M16 5 27 25h-6l-5-10-5 10H5L16 5Z' fill='%238b5cf6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="AtlasCloud Studio home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M16 3 27 9.4v13.2L16 29 5 22.6V9.4L16 3Z"/><path d="m10 20 6-11 6 11h-4l-2-4-2 4h-4Z"/></svg>
+      </span>
+      <span>
+        <strong>AtlasCloud</strong>
+        <small>OpenMontage Studio</small>
+      </span>
+    </a>
+
+    <div class="topbar-actions">
+      <div id="connectionBadge" class="connection-badge loading">
+        <span class="status-dot"></span>
+        <span>Checking provider</span>
+      </div>
+      <a id="backlotLink" class="ghost-link" href="http://localhost:4750" target="_blank" rel="noreferrer">
+        Backlot
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5h8v8M15 5l-9 9"/></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="control-panel" aria-labelledby="createHeading">
+      <div class="panel-heading">
+        <span class="eyebrow"><i></i> New production</span>
+        <h1 id="createHeading">把想法，变成镜头。</h1>
+        <p>输入文本或上传素材。AtlasCloud 生成画面，OpenMontage 完成制作。</p>
+      </div>
+
+      <form id="generationForm">
+        <fieldset class="mode-switch" aria-label="Production mode">
+          <label>
+            <input type="radio" name="mode" value="quick" checked>
+            <span><b>Quick</b><small>单次生成 · 测试模型</small></span>
+          </label>
+          <label>
+            <input type="radio" name="mode" value="full">
+            <span><b>Full Production</b><small>完整流水线 · 多阶段</small></span>
+          </label>
+        </fieldset>
+
+        <div class="field-block">
+          <div class="field-label">
+            <label for="prompt">创作描述</label>
+            <span><kbd>⌘</kbd><kbd>↵</kbd> 生成</span>
+          </div>
+          <div class="prompt-wrap">
+            <textarea id="prompt" name="prompt" rows="6" maxlength="2000" required
+              placeholder="例如：一只银色机械蜂鸟穿过雨后的霓虹上海，电影级推镜，冷色调，细腻水雾……"></textarea>
+            <button type="button" id="surprisePrompt" class="icon-button" title="示例提示词" aria-label="填入示例提示词">
+              <svg viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <div class="field-label">
+            <span>参考素材</span>
+            <span id="uploadHint">可选 · 图片或视频</span>
+          </div>
+          <label id="dropZone" class="drop-zone" for="mediaInput">
+            <input id="mediaInput" name="media" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm,video/x-matroska">
+            <div id="dropEmpty" class="drop-empty">
+              <span class="upload-icon">
+                <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+              </span>
+              <span><b>拖入图片或视频</b><small>PNG, JPG, WEBP, MP4, MOV · 最大 <em id="maxUpload">200</em> MB</small></span>
+            </div>
+            <div id="dropPreview" class="drop-preview" hidden>
+              <div id="mediaThumb" class="media-thumb"></div>
+              <span class="file-info"><b id="fileName"></b><small id="fileMeta"></small></span>
+              <button type="button" id="removeFile" class="remove-file" aria-label="移除上传">×</button>
+            </div>
+          </label>
+        </div>
+
+        <div class="settings-grid">
+          <label class="select-field wide">
+            <span>AtlasCloud model</span>
+            <input id="model" name="model" type="text" list="modelPresets" placeholder="自动选择默认模型">
+            <datalist id="modelPresets">
+              <option value="bytedance/seedance-2.0/text-to-video"></option>
+              <option value="bytedance/seedance-2.0-fast/image-to-video"></option>
+              <option value="google/veo3.1/image-to-video"></option>
+            </datalist>
+          </label>
+          <label class="select-field">
+            <span>时长</span>
+            <select id="duration" name="duration">
+              <option value="5">5 秒</option>
+              <option value="8">8 秒</option>
+              <option value="10">10 秒</option>
+              <option value="15">15 秒</option>
+            </select>
+          </label>
+          <label class="select-field">
+            <span>画幅</span>
+            <select id="aspectRatio" name="aspect_ratio">
+              <option value="16:9">16:9 横屏</option>
+              <option value="9:16">9:16 竖屏</option>
+              <option value="1:1">1:1 方形</option>
+            </select>
+          </label>
+          <label class="select-field">
+            <span>清晰度</span>
+            <select id="resolution" name="resolution">
+              <option value="720p">720p</option>
+              <option value="1080p">1080p</option>
+              <option value="480p">480p</option>
+            </select>
+          </label>
+          <label id="runtimeField" class="select-field full-setting" hidden>
+            <span>合成引擎</span>
+            <select id="renderRuntime" name="render_runtime">
+              <option value="remotion">Remotion</option>
+              <option value="hyperframes">HyperFrames</option>
+              <option value="ffmpeg">FFmpeg</option>
+            </select>
+          </label>
+          <label id="compositionField" class="select-field full-setting" hidden>
+            <span>制作方式</span>
+            <select id="compositionMode" name="composition_mode">
+              <option value="templated">Templated · 快速</option>
+              <option value="atelier">Atelier · 定制</option>
+            </select>
+          </label>
+        </div>
+
+        <button id="generateButton" class="generate-button" type="submit">
+          <span class="button-glow"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 4 15 8-15 8V4Z"/></svg>
+          <span id="generateLabel">Generate video</span>
+          <small id="modeCost">Quick mode</small>
+        </button>
+        <p id="formError" class="form-error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <section class="stage-panel" aria-label="Production preview">
+      <div class="stage-toolbar">
+        <div>
+          <span class="stage-kicker">Output monitor</span>
+          <strong id="stageTitle">Ready for direction</strong>
+        </div>
+        <div class="stage-actions">
+          <a id="jobBacklotLink" class="toolbar-button" href="#" target="_blank" hidden>View process</a>
+          <a id="downloadLink" class="toolbar-button primary" href="#" download hidden>
+            <svg viewBox="0 0 20 20"><path d="M10 3v10m0 0 4-4m-4 4L6 9M4 16h12"/></svg>
+            Download
+          </a>
+        </div>
+      </div>
+
+      <div id="previewStage" class="preview-stage ratio-16-9">
+        <div class="stage-grid"></div>
+        <div id="emptyState" class="empty-state">
+          <div class="orbital-mark">
+            <i></i><i></i><i></i>
+            <span><svg viewBox="0 0 28 28"><path d="m8 6 14 8-14 8V6Z"/></svg></span>
+          </div>
+          <h2>Your next frame starts here.</h2>
+          <p>描述一个镜头，或加入参考素材。生成过程会在这里实时呈现。</p>
+          <div class="capability-chips"><span>Text → Video</span><span>Image → Video</span><span>Full Pipeline</span></div>
+        </div>
+
+        <div id="progressState" class="progress-state" hidden>
+          <div class="processing-visual">
+            <div class="scan-line"></div>
+            <div class="processing-core"><span id="progressNumber">12</span><small>%</small></div>
+          </div>
+          <span id="progressStage" class="progress-stage">ATLAS CLOUD</span>
+          <h2 id="progressMessage">Preparing generation</h2>
+          <div class="progress-track"><i id="progressBar"></i></div>
+          <p id="progressMeta">This can take a few minutes.</p>
+        </div>
+
+        <div id="resultState" class="result-state" hidden>
+          <video id="resultVideo" controls playsinline></video>
+          <div class="video-badge"><span></span> Generated with AtlasCloud</div>
+        </div>
+
+        <div id="errorState" class="error-state" hidden>
+          <span class="error-icon">!</span>
+          <h2>Generation stopped</h2>
+          <p id="errorMessage"></p>
+          <button id="tryAgain" type="button">Back to controls</button>
+        </div>
+      </div>
+
+      <div class="production-timeline">
+        <div class="timeline-heading"><span>Production flow</span><small id="timelineMode">Quick generation</small></div>
+        <ol id="timeline">
+          <li data-stage="queued" class="active"><i></i><span>Request<small>Brief received</small></span></li>
+          <li data-stage="atlascloud"><i></i><span>Generate<small>AtlasCloud model</small></span></li>
+          <li data-stage="complete"><i></i><span>Deliver<small>Preview & download</small></span></li>
+        </ol>
+      </div>
+
+      <div class="history-section">
+        <div class="timeline-heading"><span>Recent productions</span><button id="refreshJobs" type="button">Refresh</button></div>
+        <div id="jobHistory" class="job-history"><div class="history-empty">No Studio jobs yet.</div></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

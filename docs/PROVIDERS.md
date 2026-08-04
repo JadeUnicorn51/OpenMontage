@@ -55,6 +55,7 @@ ATLASCLOUD_API_KEY=          # Atlas Cloud image + video model gateway
 ATLASCLOUD_IMAGE_MODEL=
 ATLASCLOUD_VIDEO_MODEL=
 ATLASCLOUD_IMAGE_TO_VIDEO_MODEL=
+ATLASCLOUD_VIDEO_TO_VIDEO_MODEL=
 
 # KLING OFFICIAL DIRECT API
 KLING_API_KEY=               # Official Kling video, image, TTS, avatar, lip sync

@@ -23,7 +23,7 @@ from tools.base_tool import (
 
 
 class AtlasCloudVideo(BaseTool):
-    """Generate text-to-video or image-to-video clips through Atlas Cloud."""
+    """Generate text, image, or video-conditioned clips through Atlas Cloud."""
 
     name = "atlascloud_video"
     version = "0.1.0"
@@ -42,10 +42,16 @@ class AtlasCloudVideo(BaseTool):
     fallback_tools = ["grok_video", "seedance_video", "kling_video", "runway_video"]
     agent_skills = ["ai-video-gen", "seedance-2-0"]
 
-    capabilities = ["text_to_video", "image_to_video", "multi_model_gateway"]
+    capabilities = [
+        "text_to_video",
+        "image_to_video",
+        "video_to_video",
+        "multi_model_gateway",
+    ]
     supports = {
         "text_to_video": True,
         "image_to_video": True,
+        "video_to_video": True,
         "reference_image": True,
         "native_audio": True,
         "multiple_models": True,
@@ -64,7 +70,7 @@ class AtlasCloudVideo(BaseTool):
             "prompt": {"type": "string"},
             "operation": {
                 "type": "string",
-                "enum": ["text_to_video", "image_to_video"],
+                "enum": ["text_to_video", "image_to_video", "video_to_video"],
                 "default": "text_to_video",
             },
             "model": {"type": "string", "description": "Exact Atlas Cloud model ID."},
@@ -77,6 +83,10 @@ class AtlasCloudVideo(BaseTool):
             "image_path": {"type": "string"},
             "reference_image_url": {"type": "string"},
             "reference_image_path": {"type": "string"},
+            "video_url": {"type": "string"},
+            "video_path": {"type": "string"},
+            "reference_video_url": {"type": "string"},
+            "reference_video_path": {"type": "string"},
             "extra_params": {
                 "type": "object",
                 "description": "Exact model-specific fields from the Atlas Cloud model schema.",
@@ -114,18 +124,25 @@ class AtlasCloudVideo(BaseTool):
 
     def _build_payload(self, inputs: dict[str, Any], client: AtlasCloudClient) -> dict[str, Any]:
         operation = inputs.get("operation", "text_to_video")
-        default_model = self.DEFAULT_IMAGE_MODEL if operation == "image_to_video" else self.DEFAULT_TEXT_MODEL
-        model_env = (
-            "ATLASCLOUD_IMAGE_TO_VIDEO_MODEL"
-            if operation == "image_to_video"
-            else "ATLASCLOUD_VIDEO_MODEL"
-        )
+        if operation == "image_to_video":
+            default_model = self.DEFAULT_IMAGE_MODEL
+            model_env = "ATLASCLOUD_IMAGE_TO_VIDEO_MODEL"
+        elif operation == "video_to_video":
+            default_model = ""
+            model_env = "ATLASCLOUD_VIDEO_TO_VIDEO_MODEL"
+        else:
+            default_model = self.DEFAULT_TEXT_MODEL
+            model_env = "ATLASCLOUD_VIDEO_MODEL"
         model = (
             inputs.get("model")
             or inputs.get("model_name")
             or os.environ.get(model_env)
             or default_model
         )
+        if not model:
+            raise ValueError(
+                "video_to_video requires model or ATLASCLOUD_VIDEO_TO_VIDEO_MODEL"
+            )
         payload: dict[str, Any] = {"model": model, "prompt": inputs["prompt"]}
         for key in ("duration", "resolution", "aspect_ratio", "sound"):
             if inputs.get(key) is not None:
@@ -142,6 +159,14 @@ class AtlasCloudVideo(BaseTool):
             if not image_url:
                 raise ValueError("image_to_video requires an image URL or local image path")
             payload["image_url"] = image_url
+        elif operation == "video_to_video":
+            video_url = inputs.get("video_url") or inputs.get("reference_video_url")
+            video_path = inputs.get("video_path") or inputs.get("reference_video_path")
+            if not video_url and video_path:
+                video_url = client.upload_media(str(video_path))
+            if not video_url:
+                raise ValueError("video_to_video requires a video URL or local video path")
+            payload["video_url"] = video_url
 
         payload.update(inputs.get("extra_params") or {})
         return payload

@@ -126,3 +126,17 @@ def test_atlascloud_video_requires_reference_for_image_to_video(monkeypatch) -> 
     )
     assert result.success is False
     assert "requires an image URL or local image path" in result.error
+
+
+def test_atlascloud_video_to_video_requires_explicit_model(monkeypatch) -> None:
+    monkeypatch.setenv("ATLASCLOUD_API_KEY", "apikey-test")
+    monkeypatch.delenv("ATLASCLOUD_VIDEO_TO_VIDEO_MODEL", raising=False)
+    result = AtlasCloudVideo().execute(
+        {
+            "prompt": "Restyle this clip",
+            "operation": "video_to_video",
+            "video_url": "https://cdn.test/source.mp4",
+        }
+    )
+    assert result.success is False
+    assert "video_to_video requires model" in result.error
