@@ -230,6 +230,7 @@ textarea::placeholder { color: #555d6d; }
 .timeline-heading button { border: 0; color: var(--dim); background: none; font: 8px var(--mono); text-transform: uppercase; cursor: pointer; }
 .timeline-heading button:hover { color: var(--text); }
 .production-timeline ol { margin: 16px 0 0; padding: 0; display: flex; list-style: none; }
+.production-timeline ol.full-pipeline { gap: 0; }
 .production-timeline li { position: relative; flex: 1; display: flex; align-items: flex-start; gap: 9px; color: var(--dim); }
 .production-timeline li:not(:last-child)::after { content: ""; position: absolute; top: 5px; left: 12px; width: calc(100% - 18px); height: 1px; background: var(--line); }
 .production-timeline li i { position: relative; z-index: 1; width: 11px; height: 11px; flex: 0 0 auto; border: 2px solid var(--surface); border-radius: 50%; background: #343a49; box-shadow: 0 0 0 1px #343a49; }
@@ -272,8 +273,11 @@ textarea::placeholder { color: #555d6d; }
   .select-field.wide { grid-column: 1 / -1; }
   .preview-stage { min-height: 360px; }
   .job-history { grid-template-columns: 1fr 1fr; }
+  .production-timeline { overflow: hidden; }
+  .production-timeline ol { overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+  .production-timeline li { min-width: 104px; }
   .production-timeline li span { font-size: 8px; }
-  .production-timeline li small { display: none; }
+  .production-timeline li small { display: block; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -71,9 +71,20 @@ function updateMode() {
 
 function renderTimeline(full) {
   const stages = full
-    ? [["queued", "Request", "Brief received"], ["research", "Research", "Direction"], ["script", "Script", "Narrative"], ["scene_plan", "Scenes", "Shot plan"], ["assets", "Assets", "AtlasCloud"], ["compose", "Compose", "Final render"]]
+    ? [
+        ["research", "Research", "References & direction"],
+        ["proposal", "Proposal", "Concept & decisions"],
+        ["script", "Script", "Narrative & timing"],
+        ["scene_plan", "Scene plan", "Shots & assets"],
+        ["assets", "Assets", "AtlasCloud generation"],
+        ["edit", "Edit", "Timeline & audio"],
+        ["compose", "Compose", "Final render"],
+        ["publish", "Publish", "Delivery package"],
+      ]
     : [["queued", "Request", "Brief received"], ["atlascloud", "Generate", "AtlasCloud model"], ["complete", "Deliver", "Preview & download"]];
-  $("#timeline").innerHTML = stages.map(([stage, name, desc], index) =>
+  const timeline = $("#timeline");
+  timeline.classList.toggle("full-pipeline", full);
+  timeline.innerHTML = stages.map(([stage, name, desc], index) =>
     `<li data-stage="${stage}" class="${index === 0 ? "active" : ""}"><i></i><span>${name}<small>${desc}</small></span></li>`
   ).join("");
 }
